@@ -4652,6 +4652,11 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			window.location.assign(\'?mod=farmasi_master_migrasi&cmd=update_harga_barang_via_upload\');
 		</script>');
 	} /*}}}*/
+    function sub_log_edit_kode($base)
+    {
+    	$tpl = $base->_get_tpl('log_edit_kode.html');
+    	$this->tpl = $tpl;
+    }
 }
 ?>
 

@@ -800,6 +800,23 @@ function show_tooltip(tipe)
         document.getElementById('notif').innerHTML = 'Berpengaruh pada print etiket saat ada penjualan obat, jika termasuk obat luar maka etiket akan di print menggunakan default etiket biru';
     }else if (tipe==20) {
         document.getElementById('notif').innerHTML = 'Barang yang sudah tidak boleh dibeli dimaster barang Ketika order akan muncul notifikasi dan warna berbeda namun masih tetap bisa di order (PR), PO dst';
+        document.getElementById('notif').innerHTML = 'Data opsional, berkaitan dengan informasi detail obat untuk kebutuhan laporan dan EMR';
+    }else if (tipe==21) {
+        document.getElementById('notif').innerHTML = 'Data opsional, berkaitan dengan informasi detail obat untuk kebutuhan laporan dan EMR';
+    }else if (tipe==22) {
+        document.getElementById('notif').innerHTML = 'Data opsional, berkaitan dengan informasi detail obat untuk kebutuhan laporan dan EMR';
+    }else if (tipe==23) {
+        document.getElementById('notif').innerHTML = 'Data opsional, berkaitan dengan informasi detail obat untuk kebutuhan laporan dan EMR';
+    }else if (tipe==24) {
+        document.getElementById('notif').innerHTML = `Kode KFA Satu Sehat<br>
+														1. BZA (BAHAN ZAT AKTIF) : 91xxxxxx<br>
+														2. POV (PRODUK OBAT VIRTUAL) : 92xxxxxx<br>
+														3. POA (PRODUK OBAT AKTUAL)  : 93xxxxxx<br>
+														4. POAK (PRODUK OBAT AKTUAL DALAM KEMASAN) :  94xxxxxx<br>
+														*Kode KFA dapat di akses melalui KFA Browser dari kemenkes<br>
+														Kode Lainnya<br>
+														5. Kode Infocom : Kode barang mapping dgn RxPert DIS Infocom<br>
+														*Untuk fitur restriksi dan interaksi obat<br>`;
     }
 }
 
