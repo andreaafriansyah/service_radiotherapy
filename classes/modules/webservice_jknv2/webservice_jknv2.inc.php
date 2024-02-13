@@ -8251,7 +8251,7 @@ class webservice_jknv2 extends Modules
 		WHERE 	a.dsid=b.dsid 
 			AND a.hcid is NULL
 			AND DATE_PART('year', a.tgl_janji) = ".$tahun."
-			--AND DATE_PART('month', a.tgl_janji) = ".$bulan."
+			AND DATE_PART('month', a.tgl_janji) = ".$bulan."
 			AND a.dsid = ".@intval($id_jadwal)."
 			AND tipe_janji = 0 
 			AND a.kode_booking_jkn IS NOT NULL AND a.kode_booking_jkn <> ''
